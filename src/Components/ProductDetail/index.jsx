@@ -1,35 +1,30 @@
-import { useContext } from 'react'
-import { XMarkIcon } from '@heroicons/react/24/solid'
-import { ShoppingCartContext } from '../../Context'
-import './styles.css'
+import { useShoppingCart } from '../../Context/index.jsx';
+import { formatPrice } from '../../utils/index.js';
+import Dialog from '../Dialog/index.jsx';
 
-const ProductDetail = () => {
-  const context = useContext(ShoppingCartContext)
+export default function ProductDetail({ product, onDismiss }) {
+  const { cart, addItem } = useShoppingCart();
+  const available = product.stock - (cart[product.id] ?? 0);
 
   return (
-    <aside
-      className={`${context.isProductDetailOpen ? 'flex' : 'hidden'} product-detail flex-col fixed right-0 border border-black rounded-lg bg-white`}>
-      <div className='flex justify-between items-center p-6'>
-        <h2 className='font-medium text-xl'>Detail</h2>
-        <div>
-          <XMarkIcon
-            className='h-6 w-6 text-black cursor-pointer'
-            onClick={() => context.closeProductDetail()}></XMarkIcon>
-        </div>
+    <Dialog className="product-dialog" labelledBy="product-title" onDismiss={onDismiss}>
+      <button className="button button-quiet detail-close" type="button" onClick={onDismiss}>Cerrar</button>
+      <img className="detail-image" src={product.image} alt={product.alternate} width="510" height="510" />
+      <div className="detail-body">
+        <p className="product-category">{product.category}</p>
+        <h2 id="product-title">{product.name}</h2>
+        <p>{product.description}</p>
+        <p className="detail-price">{formatPrice(product.price)}</p>
+        <p className="muted">{available} disponibles en la demostración</p>
+        <button
+          className="button button-primary"
+          type="button"
+          disabled={available === 0}
+          onClick={() => addItem(product.id)}
+        >
+          {available > 0 ? 'Añadir al carrito' : 'Límite alcanzado'}
+        </button>
       </div>
-      <figure className='px-6'>
-        <img
-          className='w-full h-full rounded-lg'
-          src={context.productToShow.images}
-          alt={context.productToShow.title} />
-      </figure>
-      <p className='flex flex-col p-6'>
-        <span className='font-medium text-2xl mb-2'>${context.productToShow.price}</span>
-        <span className='font-medium text-md'>${context.productToShow.title}</span>
-        <span className='font-light text-sm'>${context.productToShow.description}</span>
-      </p>
-    </aside>
-  )
+    </Dialog>
+  );
 }
-
-export default ProductDetail
